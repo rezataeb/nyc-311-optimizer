@@ -20,6 +20,7 @@ export const TRANSLATIONS = {
     submit_311:           "Submit to 311",
     copy_complaint:       "Copy Complaint",
     copy_done:            "Copied",
+    checklist_label:      "Have Ready",
     likelihood_high:      "High",
     likelihood_medium:    "Medium",
     likelihood_low:       "Low",

@@ -565,6 +565,19 @@
         margin: 0;
       }
 
+      .checklist-box {
+        margin: 14px 0 0;
+        padding: 10px 13px;
+        border-radius: 6px;
+        background: #f2f4f7;
+        color: var(--muted);
+        font-size: 0.88rem;
+        line-height: 1.45;
+      }
+      .checklist-text {
+        margin: 0;
+      }
+
       .legal {
         background: #FFF8E0;
         border: 1px solid #F59E0B;
@@ -1239,6 +1252,48 @@ footer a {
         DEFAULT: "https://portal.311.nyc.gov/"
       };
 
+      // "What to have ready" checklist copy, sourced from each category's NYC311 KA article.
+      // IMPORTANT: for the interior-housing categories (HEAT/HOT WATER, APARTMENT MAINTENANCE,
+      // WATER SYSTEM, WATER LEAK) the KA articles' "What You Need" sections only ever say
+      // "contact information" — that text sits above a button that launches a separate,
+      // JS-driven Power Apps Portal wizard we could not inspect (client-rendered, possibly
+      // gated behind sign-in). So "contact info only" is what the article states, NOT
+      // confirmation that the real intake form asks for nothing else. Treat this whole
+      // checklist as helpful guidance, not an authoritative or complete field list.
+      // Categories with no entry here (noise, snow/ice, traffic signal, damaged tree,
+      // pothole, general dirty condition, missed collection) intentionally have no stated
+      // requirements in their KA article — omit the checklist box for those entirely.
+      const CHECKLIST_REQUIREMENTS = {
+        "ILLEGAL PARKING": "Vehicle color, make, and model, plus the license plate number. For an intercity bus, provide the company name instead of make/model.",
+        "BLOCKED DRIVEWAY": "Vehicle color, make, model, and license plate number. Note: NYC311 directs blocked-driveway reports to 911, not the standard 311 form.",
+        "ABANDONED VEHICLE": "The location, and whether the vehicle has license plates. A plated vehicle must have been in the same spot for 48+ hours to qualify.",
+        "ILLEGAL DUMPING": "The location (required). Photos, a volume estimate, and date/time are helpful but optional. Reporting a repeat dumper's vehicle instead? The license plate number and your contact information are required — a description and photo are helpful but optional.",
+        "STREET/SIDEWALK": "The exact street address of the defect.",
+        "STREET LIGHT": "The exact location of the light, plus your contact information (name, phone, email).",
+        "HEAT/HOT WATER": "Your contact information. Other details like your address may also help — NYC311's form may ask for more than what's listed here.",
+        "WATER SYSTEM": "Your contact information. Other details like your address may also help — NYC311's form may ask for more than what's listed here.",
+        "APARTMENT MAINTENANCE": "Your contact information. Other details like your address may also help — NYC311's form may ask for more than what's listed here.",
+        "WATER LEAK": "Your contact information. If it's a basement leak, note whether the water is under or over one foot deep. Other details like your address may also help — NYC311's form may ask for more than what's listed here.",
+        CONSTRUCTION: "Details vary by construction issue type — have your address and, if known, the job's permit/application number ready."
+      };
+
+      function checklistFor(category = "", rewritten = "") {
+        const n = category.toUpperCase();
+        if (CHECKLIST_REQUIREMENTS[n]) return CHECKLIST_REQUIREMENTS[n];
+        if (n.includes("ILLEGAL PARKING")) return CHECKLIST_REQUIREMENTS["ILLEGAL PARKING"];
+        if (n.includes("BLOCKED DRIVEWAY") || n.includes("DRIVEWAY")) return CHECKLIST_REQUIREMENTS["BLOCKED DRIVEWAY"];
+        if (n.includes("ABANDONED VEHICLE") || n.includes("DERELICT VEHICLE")) return CHECKLIST_REQUIREMENTS["ABANDONED VEHICLE"];
+        if (n.includes("ILLEGAL DUMPING") || n.includes("DUMPING")) return CHECKLIST_REQUIREMENTS["ILLEGAL DUMPING"];
+        if (n.includes("STREET LIGHT") || n.includes("LAMPPOST")) return CHECKLIST_REQUIREMENTS["STREET LIGHT"];
+        if (n.includes("SIDEWALK") || n.includes("STREET CONDITION") || n.includes("PAVEMENT")) return CHECKLIST_REQUIREMENTS["STREET/SIDEWALK"];
+        if (n.includes("CONSTRUCTION")) return CHECKLIST_REQUIREMENTS.CONSTRUCTION;
+        if (n.includes("WATER LEAK")) return CHECKLIST_REQUIREMENTS["WATER LEAK"];
+        if (n.includes("HEAT") || n.includes("HOT WATER")) return CHECKLIST_REQUIREMENTS["HEAT/HOT WATER"];
+        if (n.includes("WATER")) return CHECKLIST_REQUIREMENTS["WATER SYSTEM"];
+        if (n.includes("UNSANITARY") || n.includes("PLUMBING") || n.includes("PAINT") || n.includes("PLASTER") || n.includes("DOOR") || n.includes("WINDOW") || n.includes("ELECTRIC") || n.includes("FLOORING") || n.includes("STAIRS") || n.includes("APPLIANCE")) return CHECKLIST_REQUIREMENTS["APARTMENT MAINTENANCE"];
+        return null; // Tier 3 — NYC311's article states no specific requirements; omit the box
+      }
+
       const LANG_NAMES = { en: "English", es: "Spanish", zh: "Mandarin Chinese", ru: "Russian" };
 
       // Static results for the 3 pre-loaded example cards — no API call on page load
@@ -1425,7 +1480,8 @@ footer a {
           agency:      result.agency      || "311",
           agency_full: result.agency_full || "NYC 311",
           likelihood:  result.likelihood  || "Medium",
-          submit_url:  submitUrlFor(result.category, result.rewritten)
+          submit_url:  submitUrlFor(result.category, result.rewritten),
+          checklist:   checklistFor(result.category, result.rewritten)
         };
       }
 
@@ -1590,6 +1646,7 @@ footer a {
               <div class="legal">${escapeHtml(result.legal_note)}</div>
             </div>
             ${hasLocalContent ? `<div class="user-summary-box"><span class="section-label">${escapeHtml(tl("what_we_filed_label"))}</span><p class="user-summary-text">${escapeHtml(result.user_summary)}</p></div>` : ""}
+            ${result.checklist ? `<div class="checklist-box"><span class="section-label">${escapeHtml(tl("checklist_label"))}</span><p class="checklist-text">${escapeHtml(result.checklist)}</p></div>` : ""}
             <div class="tone-error" hidden></div>
           </div>
           <div class="actions">
