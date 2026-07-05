@@ -1214,10 +1214,28 @@ footer a {
 
       const SUBMIT_URLS = {
         "HEAT/HOT WATER": "https://portal.311.nyc.gov/article/?kanumber=KA-01036",
-        NOISE: "https://portal.311.nyc.gov/article/?kanumber=KA-01198",
+        NOISE: "https://portal.311.nyc.gov/article/?kanumber=KA-02125",
         SANITATION: "https://portal.311.nyc.gov/article/?kanumber=KA-01788",
-        "STREET/SIDEWALK": "https://portal.311.nyc.gov/article/?kanumber=KA-01297",
-        CONSTRUCTION: "https://portal.311.nyc.gov/article/?kanumber=KA-01032",
+        "STREET/SIDEWALK": "https://portal.311.nyc.gov/article/?kanumber=KA-02235",
+        CONSTRUCTION: "https://portal.311.nyc.gov/article/?kanumber=KA-01797",
+        POTHOLE: "https://portal.311.nyc.gov/article/?kanumber=KA-01093",
+        "ILLEGAL PARKING": "https://portal.311.nyc.gov/article/?kanumber=KA-01986",
+        "BLOCKED DRIVEWAY": "https://portal.311.nyc.gov/article/?kanumber=KA-01062",
+        "UNSANITARY CONDITION": "https://portal.311.nyc.gov/article/?kanumber=KA-01074",
+        "WATER SYSTEM": "https://portal.311.nyc.gov/article/?kanumber=KA-01405",
+        // Apartment Maintenance Complaint (KA-01074) — shared umbrella for interior housing
+        // conditions: plumbing, paint/plaster, door/window, electric, flooring/stairs, appliance
+        "APARTMENT MAINTENANCE": "https://portal.311.nyc.gov/article/?kanumber=KA-01074",
+        "ABANDONED VEHICLE": "https://portal.311.nyc.gov/article/?kanumber=KA-02130",
+        "DIRTY CONDITION": "https://portal.311.nyc.gov/article/?kanumber=KA-01803",
+        "SNOW OR ICE": "https://portal.311.nyc.gov/article/?kanumber=KA-02296",
+        "TRAFFIC SIGNAL": "https://portal.311.nyc.gov/article/?kanumber=KA-01404",
+        // Water Leak in a Building (KA-01509) is interior-only; ambiguous street-level water
+        // reports should be classified as WATER SYSTEM instead, not routed here
+        "WATER LEAK": "https://portal.311.nyc.gov/article/?kanumber=KA-01509",
+        "DAMAGED TREE": "https://portal.311.nyc.gov/article/?kanumber=KA-02138",
+        "ILLEGAL DUMPING": "https://portal.311.nyc.gov/article/?kanumber=KA-02097",
+        "STREET LIGHT": "https://portal.311.nyc.gov/article/?kanumber=KA-02463",
         DEFAULT: "https://portal.311.nyc.gov/"
       };
 
@@ -1372,14 +1390,31 @@ footer a {
         toneButtons.forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.tone === tone)));
       }
 
-      function submitUrlFor(category = "") {
+      function submitUrlFor(category = "", rewritten = "") {
         const n = category.toUpperCase();
+        // The model doesn't always put "POTHOLE" in the category itself (e.g. it may
+        // return "STREET CONDITION"), so also check the rewritten complaint text.
+        const combined = `${n} ${rewritten.toUpperCase()}`;
         if (SUBMIT_URLS[n]) return SUBMIT_URLS[n];
         if (n.includes("HEAT") || n.includes("HOT WATER")) return SUBMIT_URLS["HEAT/HOT WATER"];
         if (n.includes("NOISE")) return SUBMIT_URLS.NOISE;
-        if (n.includes("SANITATION") || n.includes("TRASH")) return SUBMIT_URLS.SANITATION;
-        if (n.includes("STREET") || n.includes("SIDEWALK") || n.includes("POTHOLE")) return SUBMIT_URLS["STREET/SIDEWALK"];
+        if (combined.includes("POTHOLE") || combined.includes("CAVE-IN") || combined.includes("CAVE IN")) return SUBMIT_URLS.POTHOLE;
+        if (n.includes("STREET LIGHT") || n.includes("LAMPPOST")) return SUBMIT_URLS["STREET LIGHT"];
+        if (n.includes("TRAFFIC SIGNAL")) return SUBMIT_URLS["TRAFFIC SIGNAL"];
+        if (n.includes("SIDEWALK") || n.includes("STREET CONDITION") || n.includes("PAVEMENT")) return SUBMIT_URLS["STREET/SIDEWALK"];
         if (n.includes("CONSTRUCTION")) return SUBMIT_URLS.CONSTRUCTION;
+        if (n.includes("ILLEGAL PARKING")) return SUBMIT_URLS["ILLEGAL PARKING"];
+        if (n.includes("BLOCKED DRIVEWAY") || n.includes("DRIVEWAY")) return SUBMIT_URLS["BLOCKED DRIVEWAY"];
+        if (n.includes("ABANDONED VEHICLE") || n.includes("DERELICT VEHICLE")) return SUBMIT_URLS["ABANDONED VEHICLE"];
+        if (n.includes("UNSANITARY")) return SUBMIT_URLS["UNSANITARY CONDITION"];
+        if (n.includes("DIRTY")) return SUBMIT_URLS["DIRTY CONDITION"];
+        if (n.includes("ILLEGAL DUMPING") || n.includes("DUMPING")) return SUBMIT_URLS["ILLEGAL DUMPING"];
+        if (n.includes("SANITATION") || n.includes("TRASH") || n.includes("MISSED COLLECTION") || n.includes("RECYCLING") || n.includes("COMPOST")) return SUBMIT_URLS.SANITATION;
+        if (n.includes("WATER LEAK")) return SUBMIT_URLS["WATER LEAK"];
+        if (n.includes("WATER")) return SUBMIT_URLS["WATER SYSTEM"];
+        if (/\bICE\b|\bICY\b/.test(n) || n.includes("SNOW")) return SUBMIT_URLS["SNOW OR ICE"];
+        if (/\bTREE\b/.test(n)) return SUBMIT_URLS["DAMAGED TREE"];
+        if (n.includes("PLUMBING") || n.includes("PAINT") || n.includes("PLASTER") || n.includes("DOOR") || n.includes("WINDOW") || n.includes("ELECTRIC") || n.includes("FLOORING") || n.includes("STAIRS") || n.includes("APPLIANCE")) return SUBMIT_URLS["APARTMENT MAINTENANCE"];
         return SUBMIT_URLS.DEFAULT;
       }
 
@@ -1390,7 +1425,7 @@ footer a {
           agency:      result.agency      || "311",
           agency_full: result.agency_full || "NYC 311",
           likelihood:  result.likelihood  || "Medium",
-          submit_url:  submitUrlFor(result.category)
+          submit_url:  submitUrlFor(result.category, result.rewritten)
         };
       }
 
