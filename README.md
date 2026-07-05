@@ -18,7 +18,7 @@ Turn plain English frustrations into strong, legally grounded NYC 311 complaints
 2. Pick a tone: **Polite**, **Firm**, or **Urgent**
 3. Claude rewrites it into a specific, legally grounded complaint and returns:
    - Optimized complaint text (always output in English for 311 submission)
-   - 311 category (e.g. `HEAT/HOT WATER`, `NOISE`, `SANITATION`)
+   - 311 category, routed to one of 21 dedicated filing links covering the highest-volume NYC 311 complaint types (e.g. `HEAT/HOT WATER`, `NOISE`, `ILLEGAL PARKING`, `POTHOLE`, `SANITATION`)
    - Responsible agency acronym + full name (e.g. HPD, DOT, DSNY)
    - Legal note — what the city is required to do and by when
    - Response likelihood badge: **High**, **Medium**, or **Low**
