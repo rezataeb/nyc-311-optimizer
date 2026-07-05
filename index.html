@@ -1165,12 +1165,12 @@ footer a {
               </div>
 
               <div class="location-section" id="location-section">
-                <span class="location-label">We need a bit more info to route this correctly</span>
+                <span class="location-label" id="location-label">We need a bit more info to route this correctly</span>
                 <input type="text" class="location-input" id="address-input" placeholder="Street address (e.g. 123 Atlantic Ave)" />
                 <div class="address-preview" id="address-preview"></div>
                 <div class="location-error" id="location-error" role="alert"></div>
                 <select class="location-select" id="borough-select">
-                  <option value="">Select borough…</option>
+                  <option value="" id="select-borough-option">Select borough…</option>
                   <option value="Manhattan">Manhattan</option>
                   <option value="Brooklyn">Brooklyn</option>
                   <option value="Queens">Queens</option>
@@ -1263,34 +1263,96 @@ footer a {
       // Categories with no entry here (noise, snow/ice, traffic signal, damaged tree,
       // pothole, general dirty condition, missed collection) intentionally have no stated
       // requirements in their KA article — omit the checklist box for those entirely.
+      // Each entry has en/es/zh/ru bodies; checklistFor() picks the active language,
+      // falling back to English if a translation is ever missing.
       const CHECKLIST_REQUIREMENTS = {
-        "ILLEGAL PARKING": "Vehicle color, make, and model, plus the license plate number. For an intercity bus, provide the company name instead of make/model.",
-        "BLOCKED DRIVEWAY": "Vehicle color, make, model, and license plate number. Note: NYC311 directs blocked-driveway reports to 911, not the standard 311 form.",
-        "ABANDONED VEHICLE": "The location, and whether the vehicle has license plates. A plated vehicle must have been in the same spot for 48+ hours to qualify.",
-        "ILLEGAL DUMPING": "The location (required). Photos, a volume estimate, and date/time are helpful but optional. Reporting a repeat dumper's vehicle instead? The license plate number and your contact information are required — a description and photo are helpful but optional.",
-        "STREET/SIDEWALK": "The exact street address of the defect.",
-        "STREET LIGHT": "The exact location of the light, plus your contact information (name, phone, email).",
-        "HEAT/HOT WATER": "Your contact information. Other details like your address may also help — NYC311's form may ask for more than what's listed here.",
-        "WATER SYSTEM": "Your contact information. Other details like your address may also help — NYC311's form may ask for more than what's listed here.",
-        "APARTMENT MAINTENANCE": "Your contact information. Other details like your address may also help — NYC311's form may ask for more than what's listed here.",
-        "WATER LEAK": "Your contact information. If it's a basement leak, note whether the water is under or over one foot deep. Other details like your address may also help — NYC311's form may ask for more than what's listed here.",
-        CONSTRUCTION: "Details vary by construction issue type — have your address and, if known, the job's permit/application number ready."
+        "ILLEGAL PARKING": {
+          en: "Vehicle color, make, and model, plus the license plate number. For an intercity bus, provide the company name instead of make/model.",
+          es: "Color, marca y modelo del vehículo, además del número de placa. Para un autobús interurbano, indique el nombre de la empresa en lugar de la marca/modelo.",
+          zh: "车辆颜色、品牌和型号，以及车牌号。如为城际巴士，请提供公司名称代替品牌/型号。",
+          ru: "Цвет, марка и модель автомобиля, а также номер госномера. Для междугороднего автобуса укажите название компании вместо марки/модели."
+        },
+        "BLOCKED DRIVEWAY": {
+          en: "Vehicle color, make, model, and license plate number. Note: NYC311 directs blocked-driveway reports to 911, not the standard 311 form.",
+          es: "Color, marca, modelo y número de placa del vehículo. Nota: NYC311 dirige los reportes de entradas bloqueadas al 911, no al formulario estándar.",
+          zh: "车辆颜色、品牌、型号和车牌号。注意：NYC311将挡道投诉转至911，而非标准311表单。",
+          ru: "Цвет, марка, модель и номер госномера автомобиля. Примечание: NYC311 направляет жалобы о перекрытом въезде на 911, а не в стандартную форму."
+        },
+        "ABANDONED VEHICLE": {
+          en: "The location, and whether the vehicle has license plates. A plated vehicle must have been in the same spot for 48+ hours to qualify.",
+          es: "La ubicación y si el vehículo tiene placas. Un vehículo con placas debe haber estado en el mismo lugar durante 48+ horas para calificar.",
+          zh: "位置信息，以及车辆是否有车牌。带车牌的车辆必须在同一地点停放48小时以上才符合条件。",
+          ru: "Местоположение и наличие госномеров у автомобиля. Автомобиль с номерами должен простоять на одном месте 48+ часов, чтобы жалоба была принята."
+        },
+        "ILLEGAL DUMPING": {
+          en: "The location (required). Photos, a volume estimate, and date/time are helpful but optional. Reporting a repeat dumper's vehicle instead? The license plate number and your contact information are required — a description and photo are helpful but optional.",
+          es: "La ubicación (obligatorio). Fotos, una estimación del volumen y la fecha/hora son útiles pero opcionales. ¿Reporta el vehículo de un infractor reincidente? El número de placa y su información de contacto son obligatorios — la descripción y foto son útiles pero opcionales.",
+          zh: "地点（必填）。照片、数量估计和日期/时间有帮助但非必填。如果举报惯犯车辆：车牌号和您的联系方式为必填项——描述和照片有帮助但非必填。",
+          ru: "Местоположение (обязательно). Фото, оценка объёма и дата/время — полезны, но не обязательны. Сообщаете о повторном нарушителе на автомобиле? Номер госномера и ваши контактные данные обязательны — описание и фото полезны, но не обязательны."
+        },
+        "STREET/SIDEWALK": {
+          en: "The exact street address of the defect.",
+          es: "La dirección exacta del defecto.",
+          zh: "缺陷的确切街道地址。",
+          ru: "Точный адрес улицы, где обнаружен дефект."
+        },
+        "STREET LIGHT": {
+          en: "The exact location of the light, plus your contact information (name, phone, email).",
+          es: "La ubicación exacta de la farola, además de su información de contacto (nombre, teléfono, correo electrónico).",
+          zh: "路灯的确切位置，以及您的联系方式（姓名、电话、电子邮件）。",
+          ru: "Точное местоположение фонаря, а также ваши контактные данные (имя, телефон, email)."
+        },
+        "HEAT/HOT WATER": {
+          en: "Your contact information. Other details like your address may also help — NYC311's form may ask for more than what's listed here.",
+          es: "Su información de contacto. Otros detalles como su dirección también pueden ayudar — el formulario de NYC311 puede solicitar más de lo indicado aquí.",
+          zh: "您的联系方式。其他信息（如您的地址）也可能有帮助——NYC311的表单可能要求提供此处未列出的更多信息。",
+          ru: "Ваши контактные данные. Другие сведения, например ваш адрес, тоже могут понадобиться — форма NYC311 может запрашивать больше данных, чем указано здесь."
+        },
+        "WATER SYSTEM": {
+          en: "Your contact information. Other details like your address may also help — NYC311's form may ask for more than what's listed here.",
+          es: "Su información de contacto. Otros detalles como su dirección también pueden ayudar — el formulario de NYC311 puede solicitar más de lo indicado aquí.",
+          zh: "您的联系方式。其他信息（如您的地址）也可能有帮助——NYC311的表单可能要求提供此处未列出的更多信息。",
+          ru: "Ваши контактные данные. Другие сведения, например ваш адрес, тоже могут понадобиться — форма NYC311 может запрашивать больше данных, чем указано здесь."
+        },
+        "APARTMENT MAINTENANCE": {
+          en: "Your contact information. Other details like your address may also help — NYC311's form may ask for more than what's listed here.",
+          es: "Su información de contacto. Otros detalles como su dirección también pueden ayudar — el formulario de NYC311 puede solicitar más de lo indicado aquí.",
+          zh: "您的联系方式。其他信息（如您的地址）也可能有帮助——NYC311的表单可能要求提供此处未列出的更多信息。",
+          ru: "Ваши контактные данные. Другие сведения, например ваш адрес, тоже могут понадобиться — форма NYC311 может запрашивать больше данных, чем указано здесь."
+        },
+        "WATER LEAK": {
+          en: "Your contact information. If it's a basement leak, note whether the water is under or over one foot deep. Other details like your address may also help — NYC311's form may ask for more than what's listed here.",
+          es: "Su información de contacto. Si es una fuga en el sótano, indique si el agua tiene menos o más de un pie de profundidad. Otros detalles como su dirección también pueden ayudar — el formulario de NYC311 puede solicitar más de lo indicado aquí.",
+          zh: "您的联系方式。如果是地下室漏水，请说明积水深度是在一英尺以内还是超过一英尺。其他信息（如您的地址）也可能有帮助——NYC311的表单可能要求提供此处未列出的更多信息。",
+          ru: "Ваши контактные данные. Если протечка в подвале, укажите, меньше или больше одного фута глубина воды. Другие сведения, например ваш адрес, тоже могут понадобиться — форма NYC311 может запрашивать больше данных, чем указано здесь."
+        },
+        CONSTRUCTION: {
+          en: "Details vary by construction issue type — have your address and, if known, the job's permit/application number ready.",
+          es: "Los requisitos varían según el tipo de problema de construcción — tenga lista su dirección y, si la conoce, el número de solicitud de permiso de la obra.",
+          zh: "具体要求因施工问题类型而异——请准备好您的地址，如知道的话，还需准备工程的许可/申请编号。",
+          ru: "Требования зависят от типа проблемы со строительством — приготовьте свой адрес и, если известен, номер заявки на разрешение по объекту."
+        }
       };
 
-      function checklistFor(category = "", rewritten = "") {
+      function pickChecklistText(entry, lang) {
+        return (entry && (entry[lang] || entry.en)) || null;
+      }
+
+      function checklistFor(category = "", rewritten = "", lang = "en") {
         const n = category.toUpperCase();
-        if (CHECKLIST_REQUIREMENTS[n]) return CHECKLIST_REQUIREMENTS[n];
-        if (n.includes("ILLEGAL PARKING")) return CHECKLIST_REQUIREMENTS["ILLEGAL PARKING"];
-        if (n.includes("BLOCKED DRIVEWAY") || n.includes("DRIVEWAY")) return CHECKLIST_REQUIREMENTS["BLOCKED DRIVEWAY"];
-        if (n.includes("ABANDONED VEHICLE") || n.includes("DERELICT VEHICLE")) return CHECKLIST_REQUIREMENTS["ABANDONED VEHICLE"];
-        if (n.includes("ILLEGAL DUMPING") || n.includes("DUMPING")) return CHECKLIST_REQUIREMENTS["ILLEGAL DUMPING"];
-        if (n.includes("STREET LIGHT") || n.includes("LAMPPOST")) return CHECKLIST_REQUIREMENTS["STREET LIGHT"];
-        if (n.includes("SIDEWALK") || n.includes("STREET CONDITION") || n.includes("PAVEMENT")) return CHECKLIST_REQUIREMENTS["STREET/SIDEWALK"];
-        if (n.includes("CONSTRUCTION")) return CHECKLIST_REQUIREMENTS.CONSTRUCTION;
-        if (n.includes("WATER LEAK")) return CHECKLIST_REQUIREMENTS["WATER LEAK"];
-        if (n.includes("HEAT") || n.includes("HOT WATER")) return CHECKLIST_REQUIREMENTS["HEAT/HOT WATER"];
-        if (n.includes("WATER")) return CHECKLIST_REQUIREMENTS["WATER SYSTEM"];
-        if (n.includes("UNSANITARY") || n.includes("PLUMBING") || n.includes("PAINT") || n.includes("PLASTER") || n.includes("DOOR") || n.includes("WINDOW") || n.includes("ELECTRIC") || n.includes("FLOORING") || n.includes("STAIRS") || n.includes("APPLIANCE")) return CHECKLIST_REQUIREMENTS["APARTMENT MAINTENANCE"];
+        const pick = (key) => pickChecklistText(CHECKLIST_REQUIREMENTS[key], lang);
+        if (CHECKLIST_REQUIREMENTS[n]) return pick(n);
+        if (n.includes("ILLEGAL PARKING")) return pick("ILLEGAL PARKING");
+        if (n.includes("BLOCKED DRIVEWAY") || n.includes("DRIVEWAY")) return pick("BLOCKED DRIVEWAY");
+        if (n.includes("ABANDONED VEHICLE") || n.includes("DERELICT VEHICLE")) return pick("ABANDONED VEHICLE");
+        if (n.includes("ILLEGAL DUMPING") || n.includes("DUMPING")) return pick("ILLEGAL DUMPING");
+        if (n.includes("STREET LIGHT") || n.includes("LAMPPOST")) return pick("STREET LIGHT");
+        if (n.includes("SIDEWALK") || n.includes("STREET CONDITION") || n.includes("PAVEMENT")) return pick("STREET/SIDEWALK");
+        if (n.includes("CONSTRUCTION")) return pick("CONSTRUCTION");
+        if (n.includes("WATER LEAK")) return pick("WATER LEAK");
+        if (n.includes("HEAT") || n.includes("HOT WATER")) return pick("HEAT/HOT WATER");
+        if (n.includes("WATER")) return pick("WATER SYSTEM");
+        if (n.includes("UNSANITARY") || n.includes("PLUMBING") || n.includes("PAINT") || n.includes("PLASTER") || n.includes("DOOR") || n.includes("WINDOW") || n.includes("ELECTRIC") || n.includes("FLOORING") || n.includes("STAIRS") || n.includes("APPLIANCE")) return pick("APARTMENT MAINTENANCE");
         return null; // Tier 3 — NYC311's article states no specific requirements; omit the box
       }
 
@@ -1411,6 +1473,10 @@ footer a {
         document.querySelector("#results-title").textContent = t("results_title");
         document.querySelector("#tone-label").textContent    = t("tone_label");
         document.querySelector("#footer-tagline").textContent = t("footer_tagline");
+        document.querySelector("#location-label").textContent = t("location_label");
+        document.querySelector("#select-borough-option").textContent = t("select_borough_option");
+        addrSuggestAccept.textContent  = t("addr_suggest_accept");
+        addrSuggestDecline.textContent = t("addr_suggest_decline");
         // Re-format the result count in the new language if cards are visible
         const cardCount = resultsEl.querySelectorAll(".result-card").length;
         if (cardCount > 0) {
@@ -1473,7 +1539,7 @@ footer a {
         return SUBMIT_URLS.DEFAULT;
       }
 
-      function withSubmitUrl(result) {
+      function withSubmitUrl(result, lang = "en") {
         return {
           ...result,
           category:    result.category    || "GENERAL 311 SERVICE REQUEST",
@@ -1481,7 +1547,7 @@ footer a {
           agency_full: result.agency_full || "NYC 311",
           likelihood:  result.likelihood  || "Medium",
           submit_url:  submitUrlFor(result.category, result.rewritten),
-          checklist:   checklistFor(result.category, result.rewritten)
+          checklist:   checklistFor(result.category, result.rewritten, lang)
         };
       }
 
@@ -1566,7 +1632,7 @@ footer a {
         if (!res.ok) throw new Error(t("error_generic"));
         const result = await res.json();
         if (result.error) throw new Error(t("error_generic"));
-        return withSubmitUrl(result);
+        return withSubmitUrl(result, lang);
       }
 
       function skeletonMarkup() {
@@ -1713,10 +1779,10 @@ footer a {
           const dl = result.detected_language;
           if (!dl || dl === state.lang) { hideLangDetectBanner(); return; }
           const dlName = LANG_DISPLAY[dl] || dl;
-          langDetectMsg.textContent = `We detected ${dlName} — switch to ${dlName}?`;
-          langDetectAccept.textContent = "Yes, switch";
+          langDetectMsg.textContent = t("lang_detect_message").replace(/\{lang\}/g, dlName);
+          langDetectAccept.textContent = t("lang_detect_accept");
           langDetectAccept.dataset.lang = dl;
-          langDetectDecline.textContent = `No, keep ${LANG_DISPLAY[state.lang] || "English"}`;
+          langDetectDecline.textContent = t("lang_detect_decline").replace("{lang}", LANG_DISPLAY[state.lang] || "English");
           langDetectBanner.classList.add("is-visible");
         }, 1000);
       }
@@ -1761,7 +1827,7 @@ footer a {
             const detectedBor = normalizeBorough(result.borough);
             const selectedBor = normalizeBorough(borough2);
             if (detectedBor && detectedBor !== selectedBor) {
-              addrSuggestMsg.textContent = `This address is usually in ${result.borough}, not ${borough2}. Use ${result.borough} instead?`;
+              addrSuggestMsg.textContent = t("addr_borough_mismatch").replace(/\{borough1\}/g, result.borough).replace("{borough2}", borough2);
               addrSuggestBanner.dataset.suggestedAddress = addr2;
               addrSuggestBanner.dataset.suggestedBorough = result.borough;
               addrSuggestBanner.classList.add("is-visible");
@@ -1798,7 +1864,7 @@ footer a {
         const raw     = addressInput.value.trim();
         const borough = boroughSelect.value;
         if (!raw || !borough || validateAddress(raw)) { addressPreview.textContent = ""; return; }
-        addressPreview.textContent = `We'll use: ${normalizeAddress(raw)}, ${borough}`;
+        addressPreview.textContent = t("address_preview_prefix").replace("{address}", `${normalizeAddress(raw)}, ${borough}`);
       }
 
       function updateLocationButton() {
@@ -1902,7 +1968,7 @@ footer a {
         const summaryText  = cardEl.querySelector(".user-summary-text");
         const activeToggle = cardEl.querySelector(".lang-toggle-btn.active");
 
-        toneLoading.textContent = `Re-optimizing for ${newTone} tone…`;
+        toneLoading.textContent = tl("reoptimizing_for_tone").replace("{tone}", tl(newTone));
         toneLoading.hidden = false;
         toneErrorEl.hidden = true;
         cardBody.classList.add("is-reoptimizing");
@@ -1946,7 +2012,7 @@ footer a {
       function loadExamples() {
         resultsEl.innerHTML = "";
         PRELOADED_EXAMPLES.forEach(ex => {
-          resultsEl.appendChild(renderCard(withSubmitUrl(ex.result), ex.input, state.lang));
+          resultsEl.appendChild(renderCard(withSubmitUrl(ex.result, state.lang), ex.input, state.lang));
         });
         countEl.textContent = t("results_loaded");
       }
@@ -2140,14 +2206,14 @@ footer a {
             if (correction) {
               if (correction.correction_made && correction.suggested_address) {
                 const suggestedBor = correction.suggested_borough || boroughSelect.value;
-                addrSuggestMsg.textContent = `Did you mean: ${correction.suggested_address}, ${suggestedBor}?`;
+                addrSuggestMsg.textContent = t("addr_did_you_mean").replace("{address}", `${correction.suggested_address}, ${suggestedBor}`);
                 addrSuggestBanner.dataset.suggestedAddress = correction.suggested_address;
                 addrSuggestBanner.dataset.suggestedBorough = suggestedBor;
                 addrSuggestBanner.classList.add("is-visible");
                 return;
               }
               if (correction.likely_valid === false && !correction.correction_made) {
-                setLocationError("We couldn't find this address in NYC. Please check the street number and name and try again. Example: 280 Nostrand Avenue, Brooklyn");
+                setLocationError(t("address_not_found"));
                 state.skipAddrCorrection = false;
                 return;
               }
