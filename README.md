@@ -33,11 +33,11 @@ Turn plain English frustrations into strong, legally grounded NYC 311 complaints
 - **AI rewrite** — category, agency, legal note, and optimized complaint via Claude Haiku
 - **Response likelihood badge** — High / Medium / Low, color-coded
 - **Direct 311 submit links** — hardcoded lookup table, never AI-generated
+- **"Have Ready" checklist** — per-category guidance on what to have on hand before filing (e.g. license plate for parking complaints, contact info for heat complaints), sourced from real NYC311 article requirements where available; translated into all 4 supported languages
 - **Copy to clipboard** — always copies the English version (what 311 receives)
 - **Smart address detection** — handles full address, borough-only, or no location needed
 - **Borough mismatch detection** — deterministic check, not AI-judged
 - **Multilingual UI** — use the app in English 🇺🇸, Spanish 🇵🇷, Mandarin 🇨🇳, or Russian 🇷🇺 via the flag switcher in the header; complaint output is always in English
-- **"What to have ready" checklist** — for categories where NYC311 requires specific details (e.g. vehicle plate number for illegal parking), shows what to gather before filing; translated into all 4 supported languages
 - **Demo Mode** — one-click walkthrough for presentations (▶ Try a Demo button)
 - **3 pre-loaded examples** — heat, noise, pothole; static data, no API calls on page load
 
